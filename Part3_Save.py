@@ -17,7 +17,7 @@ def connect():
 
     Returns a sqlite3 connection object.
     """
-    return sqlite3.connect(setting.DATABASE_FILE)
+    return sqlite3.connect(setting.DB_FILE)
 
 
 def create_tables():
@@ -78,7 +78,7 @@ def save_session(language, topic, words):
 cursor.execute(
     "INSERT INTO sessions (language, topic, date) VALUES (?, ?, ?)",
     (language, topic, today)
-    )  
+)  
     session_id = cursor.lastrowid  # the id SQLite gave to this new row
 
     # Save each word as its own row
