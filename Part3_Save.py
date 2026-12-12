@@ -60,3 +60,57 @@ def create_tables():
     conn.commit()
     conn.close()
 
+
+def save_session(language, topic, words):
+    """Save the language, the topic and all the words.
+
+    The score is empty (None) for now because the quiz has not been taken.
+
+    language: the language chosen (a string).
+    topic: the topic chosen (a string).
+    words: the list of word dictionaries.
+    Returns the id number of the new session (an integer).
+    """
+    conn = connect()
+    cursor = conn.cursor()
+
+    # The question marks are placeholders. SQLite fills them in safely.
+    today = datetime.now().strftime("%Y/%m/%d %H:%M")
+    cursor.execute(
+        "INSERT INTO sessions (language, topic, score, total, date_played) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (language, topic, None, None, today)
+    )
+    session_id = cursor.lastrowid  # the id SQLite gave to this new row
+
+    # Save each word as its own row
+    for item in words:
+        cursor.execute(
+            "INSERT INTO words (session_id, word, translation, sentence, "
+            "sentence_translation) VALUES (?, ?, ?, ?, ?)",
+            (session_id, item["word"], item["translation"],
+             item["sentence"], item["sentence_translation"])
+        )
+
+    conn.commit()
+    conn.close()
+    return session_id
+
+
+def save_score(session_id, score, total):
+    """Add the quiz score to an existing session.
+
+    session_id: which session to update (an integer).
+    score: how many questions the user got right (an integer).
+    total: how many questions there were (an integer).
+    """
+    conn = connect()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE sessions SET score = ?, total = ? WHERE id = ?",
+        (score, total, session_id)
+    )
+
+    conn.commit()
+    conn.close()
