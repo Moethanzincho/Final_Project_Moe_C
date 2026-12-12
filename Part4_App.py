@@ -9,7 +9,6 @@ Description: A tkinter window connects Parts 1, 2 and 3
 
 from tkinter import *
 
-import setting
 from Part1_Gemini import get_vocabulary, format_vocabulary
 from Part2_Quiz import get_quiz, calculate_score
 from Part3_Save import (create_tables, save_session, save_score,
@@ -70,13 +69,14 @@ class Window():
         self.window.mainloop()
 
 
-def show_message(self, text):
+    def show_message(self, text):
         """Clear the output box and show new text.
 
         text: the message to display (a string).
         """
         self.output.delete("1.0", END)
         self.output.insert(END, text)
+      
 
     def clear_quiz(self):
         """Remove any quiz questions that are currently on the screen."""
@@ -84,6 +84,7 @@ def show_message(self, text):
             widget.destroy()
         self.answer_vars = []
 
+  
     def handle_learn(self):
         """Called by LEARN WORDS. Gets words from Gemini, shows and saves them."""
         language = self.language_entry.get().strip()
@@ -112,7 +113,7 @@ def show_message(self, text):
                           + "\nClick TAKE QUIZ when you are ready.")
 
 
-def handle_quiz(self):
+    def handle_quiz(self):
         """Called by TAKE QUIZ. Gets a quiz from Gemini and shows the questions."""
         if len(self.words) == 0:
             self.show_message("Please click LEARN WORDS first.")
@@ -132,6 +133,7 @@ def handle_quiz(self):
                           "Then click SUBMIT QUIZ at the bottom.")
         self.build_quiz_widgets()
 
+  
     def build_quiz_widgets(self):
         """Create a label and four radio buttons for every quiz question."""
         row = 0
@@ -159,7 +161,7 @@ def handle_quiz(self):
                command=self.handle_submit).grid(row=row, column=0, sticky=W)
 
 
-def handle_submit(self):
+    def handle_submit(self):
         """Called by SUBMIT QUIZ. Scores the quiz, shows results and saves the score."""
         # Collect the chosen letter from every question
         user_answers = []
@@ -175,14 +177,26 @@ def handle_submit(self):
         self.show_message(f"Your score: {score} out of {total}\n\n"
                           + "\n".join(result_lines))
         self.clear_quiz()
+      
 
     def handle_saved(self):
-        """Called by SAVED RESULTS. Shows every saved session."""
-        sessions = get_all_sessions()
+        """Called by SAVED RESULTS. Shows every saved session with its scores."""
+        sessions = get_sessions()
         self.clear_quiz()
-        self.show_message("Saved sessions:\n\n" + format_sessions(sessions)
-                          + "\n\nType a session number above and click VIEW WORDS.")
 
+        if len(sessions) == 0:
+            self.show_message("No saved sessions yet.")
+            return
+
+        text = "Saved sessions:\n\n"
+        for s in sessions:
+            text += f"#{s['id']}  {s['language']}, {s['topic']}  {s['date']}\n"
+            for result in get_scores(s["id"]):
+                text += f"    Score: {result['score']} out of {result['total']}\n"
+        text += "\nType a session number above and click VIEW WORDS."
+        self.show_message(text)
+
+  
     def handle_view_session(self):
         """Called by VIEW WORDS. Shows the saved words of one session."""
         number_text = self.session_entry.get().strip()
@@ -192,16 +206,10 @@ def handle_submit(self):
             self.show_message("Please type a session number (for example 1).")
             return
 
-        rows = get_words_for_session(int(number_text))
-        if len(rows) == 0:
+        words = get_words(int(number_text))
+        if len(words) == 0:
             self.show_message("No words found for that session number.")
             return
-
-        # Rebuild the dictionaries so format_vocabulary can be reused
-        words = []
-        for row in rows:
-            words.append({"word": row[0], "translation": row[1],
-                          "sentence": row[2], "sentence_translation": row[3]})
 
         self.clear_quiz()
         self.show_message(f"Words from session {number_text}:\n\n" + format_vocabulary(words))
