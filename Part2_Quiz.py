@@ -42,3 +42,35 @@ def get_quiz(words):
             kept_questions.append(q)
 
     return kept_questions
+
+
+def calculate_score(questions, user_answers):
+    """
+    Compare the user's answers with the correct answers
+    Returns the score and a list of result lines to display
+    """
+    score = 0
+    result_lines = []
+
+    # range(len(...)) gives us 0, 1, 2 so we can match question and answer
+    for i in range(len(questions)):
+        q = questions[i]
+        your_answer = user_answers[i]
+        correct = (your_answer == q["answer"])
+
+        if correct:
+            score += 1
+            mark = "Correct"
+        else:
+            mark = "Wrong"
+
+        if your_answer == "":
+            your_answer = "no answer"
+
+        result_lines.append(f"Question {i + 1}: {mark}")
+        result_lines.append(f"    Your answer: {your_answer}")
+        result_lines.append(f"    Correct answer: {q['answer']}")
+        result_lines.append("")
+
+    return score, result_lines
+
