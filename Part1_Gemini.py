@@ -1,4 +1,11 @@
 # Part 1: Learning with Gemini 
+# Author: Moe Thanzin Cho
+# Date: 11.12.2026
+"""
+Description: The user picks a language and a topic
+             Gemini creates 10 vocabulary words for that topic
+             Each word is shown with its translation and an example sentence
+"""
 
 import json
 from google import genai
