@@ -1,4 +1,13 @@
 # Part 2: Create a Quiz 
+# Author: Moe Thanzin Cho
+# Date: 12.12.2026
+
+"""
+Description: This file asks Gemini API for the Vocabulary Quiz.
+             It asks Gemini for 10 vocabulary words and for a 5-questions quiz,
+             then turns Gemini's answer (JSON text) into Python lists and
+             dictionaries
+"""
 
 import json
 
