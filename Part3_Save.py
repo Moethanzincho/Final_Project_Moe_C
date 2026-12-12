@@ -75,11 +75,11 @@ def save_session(language, topic, words):
 
     # The question marks are placeholders. SQLite fills them in safely.
     today = datetime.now().strftime("%Y/%m/%d %H:%M")
-cursor.execute(
-    "INSERT INTO sessions (language, topic, date) VALUES (?, ?, ?)",
-    (language, topic, today)
-)  
-    session_id = cursor.lastrowid  # the id SQLite gave to this new row
+    cursor.execute(
+        "INSERT INTO sessions (language, topic, date) VALUES (?, ?, ?)",
+        (language, topic, today)
+    )
+    session_id = cursor.lastrowid
 
     # Save each word as its own row
     for item in words:
