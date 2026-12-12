@@ -9,3 +9,10 @@ Description: This file uses SQLite to save language, data and vocabulary words
 
 import sqlite3
 from datetime import datetime
+
+def connect():
+    """Open a connection to the database file.
+
+    Returns a sqlite3 connection object.
+    """
+    return sqlite3.connect(config.DATABASE_FILE)
