@@ -2,10 +2,11 @@
 # Author: Moe Thanzin Cho
 # Date: 12.12.2026
 """
-Description: This file uses SQLite to save language, data and vocabulary words 
+Description: This file uses SQLite to save language, topic and vocabulary words 
              The user's quiz score is saved with them and 
              they can review saved words and scores later
 """
+import setting 
 
 import sqlite3
 from datetime import datetime
@@ -16,7 +17,7 @@ def connect():
 
     Returns a sqlite3 connection object.
     """
-    return sqlite3.connect(config.DATABASE_FILE)
+    return sqlite3.connect(setting.DATABASE_FILE)
 
 
 def create_tables():
@@ -64,8 +65,6 @@ def create_tables():
 def save_session(language, topic, words):
     """Save the language, the topic and all the words.
 
-    The score is empty (None) for now because the quiz has not been taken.
-
     language: the language chosen (a string).
     topic: the topic chosen (a string).
     words: the list of word dictionaries.
@@ -76,11 +75,10 @@ def save_session(language, topic, words):
 
     # The question marks are placeholders. SQLite fills them in safely.
     today = datetime.now().strftime("%Y/%m/%d %H:%M")
-    cursor.execute(
-        "INSERT INTO sessions (language, topic, score, total, date_played) "
-        "VALUES (?, ?, ?, ?, ?)",
-        (language, topic, None, None, today)
-    )
+cursor.execute(
+    "INSERT INTO sessions (language, topic, date) VALUES (?, ?, ?)",
+    (language, topic, today)
+    )  
     session_id = cursor.lastrowid  # the id SQLite gave to this new row
 
     # Save each word as its own row
@@ -107,9 +105,10 @@ def save_score(session_id, score, total):
     conn = connect()
     cursor = conn.cursor()
 
+    today = datetime.now().strftime("%Y/%m/%d %H:%M")
     cursor.execute(
-        "UPDATE sessions SET score = ?, total = ? WHERE id = ?",
-        (score, total, session_id)
+        "INSERT INTO quiz_results (session_id, score, total, date) VALUES (?, ?, ?, ?)",
+        (session_id, score, total, today)
     )
 
     conn.commit()
