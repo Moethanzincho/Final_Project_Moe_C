@@ -21,7 +21,6 @@ class Window():
         """Build every part of the window and start the program."""
         create_tables()
 
-        # Variables that remember things between button clicks
         self.words = []          # the current vocabulary words
         self.questions = []      # the current quiz questions
         self.session_id = None   # the database id of the current session
