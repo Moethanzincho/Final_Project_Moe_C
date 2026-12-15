@@ -138,10 +138,8 @@ def get_words(session_id):
     """
     Get the saved words for one session.
 
-    Parameters:
-        session_id (int): the session id
-    Returns:
-        list: a list of word dictionaries
+    Enters session_id (int): the session id
+    Returns a list of word dictionaries
     """
     conn = connect()
     cursor = conn.cursor()
@@ -163,10 +161,8 @@ def get_scores(session_id):
     """
     Get all quiz scores for one session.
 
-    Parameters:
-        session_id (int): the session id
-    Returns:
-        list: a list of dictionaries with keys "score", "total", "date"
+    Enters session_id (int): the session id
+    Returns a list of dictionaries with keys "score", "total", "date"
     """
     conn = connect()
     cursor = conn.cursor()
